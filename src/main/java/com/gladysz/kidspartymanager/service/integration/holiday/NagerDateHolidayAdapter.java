@@ -2,9 +2,9 @@ package com.gladysz.kidspartymanager.service.integration.holiday;
 
 import com.gladysz.kidspartymanager.dto.holiday.NagerDateHolidayDto;
 import com.gladysz.kidspartymanager.exception.externalapi.ExternalApiException;
-import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -13,11 +13,22 @@ import java.util.Arrays;
 import java.util.List;
 
 @Component
-@RequiredArgsConstructor
 public class NagerDateHolidayAdapter implements HolidayProvider {
 
     private final RestClient restClient;
     private static final Logger LOGGER = LoggerFactory.getLogger(NagerDateHolidayAdapter.class);
+
+    @Value("${external.api.nager-date.url}")
+    private String nagerDateUrl;
+
+
+    public NagerDateHolidayAdapter(
+            RestClient restClient,
+            @Value("${external.api.nager-date.url}") String nagerDateUrl) {
+
+        this.restClient = restClient;
+        this.nagerDateUrl = nagerDateUrl;
+    }
 
     @Override
     public List<NagerDateHolidayDto> getHolidays(int year, String countryCode) {
@@ -26,11 +37,7 @@ public class NagerDateHolidayAdapter implements HolidayProvider {
             LOGGER.info("Sending request to Nager.Date.");
 
             NagerDateHolidayDto[] response = restClient.get()
-                    .uri(
-                            "https://date.nager.at/api/v3/PublicHolidays/{year}/{countryCode}",
-                            year,
-                            countryCode
-                    )
+                    .uri(nagerDateUrl, year, countryCode)
                     .retrieve()
                     .body(NagerDateHolidayDto[].class);
 

@@ -3,9 +3,9 @@ package com.gladysz.kidspartymanager.service.integration.holiday;
 
 import com.gladysz.kidspartymanager.dto.holiday.NagerDateHolidayDto;
 import com.gladysz.kidspartymanager.exception.externalapi.ExternalApiException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -28,11 +28,18 @@ public class NagerDateHolidayAdapterTest {
     private static final String COUNTRY_CODE = "PL";
     private static final String URL = "https://date.nager.at/api/v3/PublicHolidays/{year}/{countryCode}";
 
-    @InjectMocks
-    private NagerDateHolidayAdapter nagerDateHolidayAdapter;
-
     @Mock
     private RestClient restClient;
+
+    private NagerDateHolidayAdapter nagerDateHolidayAdapter;
+
+
+    @BeforeEach
+    void setUp() {
+
+        nagerDateHolidayAdapter = new NagerDateHolidayAdapter(restClient, URL);
+    }
+
 
     @Test
     void shouldReturnHolidaysSuccessfully() {

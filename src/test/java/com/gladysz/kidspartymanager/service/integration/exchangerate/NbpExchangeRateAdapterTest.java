@@ -4,9 +4,9 @@ import com.gladysz.kidspartymanager.dto.currencyrate.CurrencyDataDto;
 import com.gladysz.kidspartymanager.dto.currencyrate.NbpRateDto;
 import com.gladysz.kidspartymanager.dto.currencyrate.NbpTableDto;
 import com.gladysz.kidspartymanager.exception.externalapi.ExternalApiException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -27,11 +27,18 @@ public class NbpExchangeRateAdapterTest {
 
     private static final String URL = "https://api.nbp.pl/api/exchangerates/tables/A?format=json";
 
-    @InjectMocks
-    private NbpExchangeRateAdapter nbpExchangeRateAdapter;
-
     @Mock
     private RestClient restClient;
+
+    private NbpExchangeRateAdapter nbpExchangeRateAdapter;
+
+
+    @BeforeEach
+    void setUp() {
+
+        nbpExchangeRateAdapter = new NbpExchangeRateAdapter(restClient, URL);
+    }
+
 
     @Test
     void shouldReturnCurrencyDataForRequiredCodes() {

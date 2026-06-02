@@ -5,9 +5,9 @@ import com.gladysz.kidspartymanager.dto.currencyrate.CurrencyDataDto;
 import com.gladysz.kidspartymanager.dto.currencyrate.NbpRateDto;
 import com.gladysz.kidspartymanager.dto.currencyrate.NbpTableDto;
 import com.gladysz.kidspartymanager.exception.externalapi.ExternalApiException;
-import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -21,12 +21,20 @@ import java.util.stream.Collectors;
 
 
 @Component
-@RequiredArgsConstructor
 public class NbpExchangeRateAdapter implements ExchangeRateProvider {
 
     private final RestClient restClient;
-    private final static Logger LOGGER = LoggerFactory.getLogger(NbpExchangeRateAdapter.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(NbpExchangeRateAdapter.class);
 
+    private final String nbpUrl;
+
+    public NbpExchangeRateAdapter(
+            RestClient restClient,
+            @Value("${external.api.nbp.url}") String nbpUrl) {
+
+        this.restClient = restClient;
+        this.nbpUrl = nbpUrl;
+    }
 
     @Override
     public CurrencyDataDto getCurrentCurrencyData() {
@@ -35,7 +43,7 @@ public class NbpExchangeRateAdapter implements ExchangeRateProvider {
             LOGGER.info("Sending request to NBP");
 
             NbpTableDto[] response = restClient.get()
-                    .uri("https://api.nbp.pl/api/exchangerates/tables/A?format=json")
+                    .uri(nbpUrl)
                     .retrieve()
                     .body(NbpTableDto[].class);
 
