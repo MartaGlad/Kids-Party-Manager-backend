@@ -45,7 +45,6 @@ The application integrates with external APIs:
 - **Nager.Date API** → public holidays.
 
 Additional details:
-- Custom SSL truststore is used for secure API communication,
 - External data is cached in the database,
 - Synchronization is handled via scheduled jobs.
 
