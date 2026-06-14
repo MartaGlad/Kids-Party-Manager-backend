@@ -2,6 +2,7 @@ package com.gladysz.kidspartymanager.service;
 
 import com.gladysz.kidspartymanager.domain.*;
 import com.gladysz.kidspartymanager.domain.pricing.PricingResult;
+import com.gladysz.kidspartymanager.dto.reservation.ReservationCheckAvailabilityDto;
 import com.gladysz.kidspartymanager.dto.reservation.ReservationCreateDto;
 import com.gladysz.kidspartymanager.dto.reservation.ReservationUpdateDto;
 import com.gladysz.kidspartymanager.exception.animator.AnimatorInactiveException;
@@ -47,7 +48,6 @@ class ReservationServiceTest {
 
     @Mock
     private PricingService pricingService;
-
 
     @Mock
     private ReservationMapper reservationMapper;
@@ -217,15 +217,19 @@ class ReservationServiceTest {
         LocalDateTime dayStart = newReservationStart.toLocalDate().atStartOfDay();
         LocalDateTime nextDayStart = dayStart.plusDays(1);
 
+        ReservationCheckAvailabilityDto dto = new ReservationCheckAvailabilityDto(1L, newReservationStart);
+
         when(reservationRepository.findActiveReservationsForDay(dayStart, nextDayStart))
                 .thenReturn(List.of());
+        when(eventPackageService.getEventPackageById(1L)).thenReturn(eventPackage);
 
         //When
-        boolean result = reservationService.isReservationTermAvailable(newReservationStart, eventPackage);
+        boolean result = reservationService.isReservationTermAvailable(dto);
 
         //Then
         assertTrue(result);
         verify(reservationRepository).findActiveReservationsForDay(dayStart, nextDayStart);
+        verify(eventPackageService).getEventPackageById(1L);
     }
 
 
@@ -246,15 +250,20 @@ class ReservationServiceTest {
         LocalDateTime dayStart = newReservationStart.toLocalDate().atStartOfDay();
         LocalDateTime nextDayStart = dayStart.plusDays(1);
 
+        ReservationCheckAvailabilityDto dto = new ReservationCheckAvailabilityDto(1L, newReservationStart);
+
         when(reservationRepository.findActiveReservationsForDay(dayStart, nextDayStart))
                 .thenReturn(List.of(reservationExisted));
 
+        when(eventPackageService.getEventPackageById(1L)).thenReturn(eventPackage);
+
         //When
-        boolean result = reservationService.isReservationTermAvailable(newReservationStart, eventPackage);
+        boolean result = reservationService.isReservationTermAvailable(dto);
 
         //Then
         assertFalse(result);
         verify(reservationRepository).findActiveReservationsForDay(dayStart, nextDayStart);
+        verify(eventPackageService).getEventPackageById(1L);
     }
 
 

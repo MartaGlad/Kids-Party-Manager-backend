@@ -3,6 +3,7 @@ package com.gladysz.kidspartymanager.service;
 
 import com.gladysz.kidspartymanager.domain.*;
 import com.gladysz.kidspartymanager.domain.pricing.PricingResult;
+import com.gladysz.kidspartymanager.dto.reservation.ReservationCheckAvailabilityDto;
 import com.gladysz.kidspartymanager.dto.reservation.ReservationCreateDto;
 import com.gladysz.kidspartymanager.dto.reservation.ReservationUpdateDto;
 import com.gladysz.kidspartymanager.exception.animator.AnimatorInactiveException;
@@ -59,12 +60,14 @@ public class ReservationService {
     }
 
 
-    public boolean isReservationTermAvailable(
-            final LocalDateTime newReservationStart,
-            final EventPackage eventPackage) {
+    public boolean isReservationTermAvailable(final ReservationCheckAvailabilityDto dto) {
+
+        EventPackage eventPackage = eventPackageService.getEventPackageById(dto.eventPackageId());
+
+        validateReservationTime(dto.eventDateTime());
 
         try {
-            validateReservationOverlap(newReservationStart, eventPackage, null);
+            validateReservationOverlap(dto.eventDateTime(), eventPackage, null);
             return true;
         } catch (ReservationOverlapException e) {
             return false;

@@ -42,8 +42,6 @@ public class ReservationControllerTest {
     @MockitoBean
     private ReservationMapper reservationMapper;
 
-    @MockitoBean
-    private EventPackageService eventPackageService;
 
 
     @Test
@@ -57,8 +55,7 @@ public class ReservationControllerTest {
 
         ReservationCheckAvailabilityDto dto = new ReservationCheckAvailabilityDto( 1L, eventDateTime);
 
-        when(eventPackageService.getEventPackageById(1L)).thenReturn(eventPackage);
-        when(reservationService.isReservationTermAvailable(dto.eventDateTime(), eventPackage)).thenReturn(true);
+        when(reservationService.isReservationTermAvailable(any(ReservationCheckAvailabilityDto.class))).thenReturn(true);
         String jsonContent = objectMapper.writeValueAsString(dto);
 
         //When & Then
@@ -70,8 +67,7 @@ public class ReservationControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().string("true"));
 
-        verify(eventPackageService).getEventPackageById(1L);
-        verify(reservationService).isReservationTermAvailable(dto.eventDateTime(), eventPackage);
+        verify(reservationService).isReservationTermAvailable(any(ReservationCheckAvailabilityDto.class));
     }
 
 
