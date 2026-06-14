@@ -32,7 +32,7 @@ public class ReservationService {
     private final AnimatorService animatorService;
     private final OrdererService ordererService;
     private final PricingService pricingService;
-    private final static Logger LOGGER = LoggerFactory.getLogger(ReservationService.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(ReservationService.class);
 
 
     private void validateReservationOverlap(
@@ -155,8 +155,7 @@ public class ReservationService {
 
         validateReservationTime(reservationUpdateDto.eventDateTime());
 
-        Reservation fetchedReservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ReservationNotFoundException(id));
+        Reservation fetchedReservation = getReservationById(id);
 
         if (!fetchedReservation.canBeUpdated()) {
             throw new ReservationUpdateException();
@@ -192,8 +191,7 @@ public class ReservationService {
 
     public Reservation changeReservationStatusById(final Long id, final Status newStatus) {
 
-        Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ReservationNotFoundException(id));
+        Reservation reservation = getReservationById(id);
 
         reservation.changeStatus(newStatus);
 
@@ -240,6 +238,10 @@ public class ReservationService {
 
 
     private void validateReservationTime(LocalDateTime eventDateTime) {
+
+        if (eventDateTime == null) {
+            return;
+        }
 
         LocalTime time = eventDateTime.toLocalTime();
 
