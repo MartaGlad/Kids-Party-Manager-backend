@@ -1,10 +1,8 @@
 package com.gladysz.kidspartymanager.service;
 
 import com.gladysz.kidspartymanager.domain.EventPackage;
-import com.gladysz.kidspartymanager.domain.pricing.HolidayPricingStrategy;
 import com.gladysz.kidspartymanager.domain.pricing.PricingResult;
 import com.gladysz.kidspartymanager.domain.pricing.PricingStrategy;
-import com.gladysz.kidspartymanager.domain.pricing.StandardPricingStrategy;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -12,14 +10,14 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class PricingService {
 
     private final HolidayService holidayService;
-    private final StandardPricingStrategy standardPricingStrategy;
-    private final HolidayPricingStrategy holidayPricingStrategy;
+    private final List<PricingStrategy> pricingStrategies;
     private final CurrencyRateService currencyRateService;
 
 
@@ -27,7 +25,10 @@ public class PricingService {
 
         boolean holiday = holidayService.isHoliday(date);
 
-        PricingStrategy pricingStrategy = holiday ? holidayPricingStrategy : standardPricingStrategy;
+        PricingStrategy pricingStrategy = pricingStrategies.stream()
+                .filter(strategy -> strategy.isApplicable(holiday))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No pricing strategy found"));
 
         BigDecimal finalPricePln = pricingStrategy.calculatePrice(eventPackage, childrenCount);
 

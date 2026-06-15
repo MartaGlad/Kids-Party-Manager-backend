@@ -4,14 +4,15 @@ import com.gladysz.kidspartymanager.domain.EventPackage;
 import com.gladysz.kidspartymanager.service.CurrencyRateService;
 import com.gladysz.kidspartymanager.service.HolidayService;
 import com.gladysz.kidspartymanager.service.PricingService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,7 +22,6 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class PricingServiceTest {
 
-    @InjectMocks
     private PricingService pricingService;
 
     @Mock
@@ -37,6 +37,15 @@ public class PricingServiceTest {
     private CurrencyRateService currencyRateService;
 
 
+    @BeforeEach
+    void setUp() {
+        pricingService = new PricingService(
+                holidayService,
+                List.of(standardPricingStrategy, holidayPricingStrategy),
+                currencyRateService);
+    }
+
+
     @Test
     void shouldUseStandardPricingWhenNotHoliday() {
 
@@ -47,7 +56,7 @@ public class PricingServiceTest {
         int childrenCount = 15;
 
         when(holidayService.isHoliday(date)).thenReturn(false);
-
+        when(standardPricingStrategy.isApplicable(false)).thenReturn(true);
         when(standardPricingStrategy.calculatePrice(eventPackage, childrenCount))
                 .thenReturn(new BigDecimal("1000.00"));
 
@@ -60,6 +69,8 @@ public class PricingServiceTest {
 
         //Then
         verify(standardPricingStrategy).calculatePrice(eventPackage, childrenCount);
+        verify(standardPricingStrategy).isApplicable(false);
+        verify(holidayPricingStrategy, never()).isApplicable(false);
         verify(holidayPricingStrategy, never()).calculatePrice(any(), anyInt());
         assertFalse(result.holiday());
         assertThat(result.finalPricePln()).isEqualByComparingTo("1000.00");
@@ -80,8 +91,11 @@ public class PricingServiceTest {
 
         when(holidayService.isHoliday(date)).thenReturn(true);
 
+        when(standardPricingStrategy.isApplicable(true)).thenReturn(false);
+        when(holidayPricingStrategy.isApplicable(true)).thenReturn(true);
+
         when(holidayPricingStrategy.calculatePrice(eventPackage, childrenCount))
-                .thenReturn(BigDecimal.valueOf(1200.00));
+                .thenReturn(new BigDecimal("1200.00"));
 
         when(currencyRateService.getRateByCode("EUR")).thenReturn(new BigDecimal("4.00"));
         when(currencyRateService.getRateByCode("USD")).thenReturn(new BigDecimal("3.00"));
@@ -92,6 +106,8 @@ public class PricingServiceTest {
 
         //Then
         verify(holidayPricingStrategy).calculatePrice(eventPackage, childrenCount);
+        verify(holidayPricingStrategy).isApplicable(true);
+        verify(standardPricingStrategy).isApplicable(true);
         verify(standardPricingStrategy, never()).calculatePrice(any(), anyInt());
         assertTrue(result.holiday());
         assertThat(result.finalPricePln()).isEqualByComparingTo("1200.00");

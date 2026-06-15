@@ -10,6 +10,12 @@ import java.math.RoundingMode;
 public class StandardPricingStrategy implements PricingStrategy {
 
     @Override
+    public boolean isApplicable(boolean holiday) {
+        return !holiday;
+    }
+
+
+    @Override
     public BigDecimal calculatePrice(EventPackage eventPackage, int childrenCount) {
 
         int extraChildCount = childrenCount - eventPackage.getMaxChildrenCount();
