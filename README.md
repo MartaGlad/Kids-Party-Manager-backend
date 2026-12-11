@@ -161,6 +161,150 @@ Run the main Spring Boot application class `KidsPartyManagerApplication` from yo
 
 ---
 
+## REST API Examples
+
+Base URL: `http://localhost:8080/api/v1`
+
+### Check reservation availability
+
+**Request**
+```http request
+POST /reservations/check-availability
+Content-Type: application/json
+
+{
+  "eventPackageId": 1,
+  "eventDateTime": "2027-01-27T16:00:00"
+}
+```
+
+**Response - 200 OK**
+```json
+true
+```
+
+### Create a reservation
+
+**Request**
+
+```http request
+POST /reservations
+Content-Type: application/json
+
+{
+  "eventPackageId": 1,
+  "animatorId": 2,
+  "ordererId": 1,
+  "eventDateTime": "2027-01-27T16:00:00",
+  "childrenCount": 12,
+  "birthdayChildAge": 6
+}
+```
+
+**Response – 201 Created**
+
+```json
+{
+  "id": 7,
+  "eventPackageId": 1,
+  "animatorId": 2,
+  "ordererId": 1,
+  "eventDateTime": "2027-01-27T16:00:00",
+  "holidayFlag": false,
+  "childrenCount": 12,
+  "birthdayChildAge": 6,
+  "status": "NEW",
+  "priceSnapshot": 800.00,
+  "createdAt": "2026-12-11T16:34:50.5162699"
+}
+```
+
+### Preview event pricing
+
+**Request**
+
+```http request
+POST /pricing/preview
+Content-Type: application/json
+
+{
+  "eventPackageId": 1,
+  "childrenCount": 12,
+  "date": "2027-01-27"
+}
+```
+
+**Response – 200 OK**
+
+```json
+{
+  "finalPricePln": 800.00,
+  "priceInEur": 178.62,
+  "priceInUsd": 193.59,
+  "priceInGbp": 149.32,
+  "holiday": false
+}
+```
+
+### Update reservation status
+
+**Request**
+
+```http request
+PATCH /reservations/7/status
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED"
+}
+```
+
+**Response – 200 OK**
+
+```json
+{
+  "id": 7,
+  "eventPackageId": 1,
+  "animatorId": 2,
+  "ordererId": 1,
+  "eventDateTime": "2027-01-27T16:00:00",
+  "holidayFlag": false,
+  "childrenCount": 12,
+  "birthdayChildAge": 6,
+  "status": "CONFIRMED",
+  "priceSnapshot": 800.00,
+  "createdAt": "2026-12-11T16:34:50.51627"
+}
+```
+
+### Handle overlapping reservations
+
+Reservation 7 is already confirmed for this time. Creating another reservation for the same time returns `409 Conflict`.
+
+**Request**
+
+```http request
+POST /reservations
+Content-Type: application/json
+
+{
+  "eventPackageId": 1,
+  "animatorId": 2,
+  "ordererId": 1,
+  "eventDateTime": "2027-01-27T16:00:00",
+  "childrenCount": 12,
+  "birthdayChildAge": 6
+}
+```
+
+**Response – 409 Conflict**
+
+```text
+This reservation time conflicts with already scheduled event.
+```
+
+--- 
+
 ## Testing
 
 The project includes unit and integration tests covering core business logic and REST endpoints.
